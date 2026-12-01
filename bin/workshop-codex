@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Usage: workshop-codex <name>
+# Opens (or re-attaches to) a Codex CLI session in its own worktree, inside tmux,
+# so it survives your phone's SSH connection dropping.
+#   workshop-codex issue-42      new worktree ~/work/wt/codex-issue-42 from origin/main
+#   workshop-codex               list running Codex sessions
+set -euo pipefail
+if [[ $# -eq 0 ]]; then tmux ls 2>/dev/null | grep '^codex-' || echo "no Codex sessions"; exit 0; fi
+name="$1"; sess="codex-$name"
+CLONE="$HOME/work/repo"; WT="$HOME/work/wt/$sess"
+if tmux has-session -t "$sess" 2>/dev/null; then exec tmux attach -t "$sess"; fi
+git -C "$CLONE" fetch -q origin
+[[ -d "$WT" ]] || git -C "$CLONE" worktree add -q -b "codex/$name" "$WT" origin/main
+exec tmux new-session -s "$sess" -c "$WT" "bash -lc 'codex; exec bash'"

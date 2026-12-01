@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# One-screen health check, readable on a phone.
+CLONE="$HOME/work/repo"
+echo "== Remote Control: $(systemctl --user is-active claude-rc.service)"
+tail -n 3 "$HOME/.local/state/workshop/claude-rc.log" 2>/dev/null
+echo "== tmux"; tmux -L claude-rc ls 2>/dev/null | sed 's/^/rc  /'; tmux ls 2>/dev/null | sed 's/^/    /'
+echo "== services"; podman ps --format '{{.Names}}  {{.Status}}'
+echo "== worktrees"; git -C "$CLONE" worktree list | sed "s|$HOME|~|"
+echo "== main: $(git -C "$CLONE" log -1 --format='%h %cr %s' | cut -c1-70)"
+echo "== auth"
+gh auth status 2>&1 | grep -E 'Logged in|Token:|X ' | head -2
+codex login status 2>&1 | head -1
+echo "== machine"; df -h / | awk 'NR==2{print "disk " $3 "/" $2 " (" $5 ")"}'; free -h | awk '/Mem/{print "mem  " $3 "/" $2}'
+uptime -p

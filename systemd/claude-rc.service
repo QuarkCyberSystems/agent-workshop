@@ -1,0 +1,13 @@
+[Unit]
+Description=Claude Code Remote Control for the agent workshop (tmux socket: claude-rc)
+After=network-online.target podman-restart.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/tmux -L claude-rc new-session -d -s rc %h/.local/bin/claude-rc-loop
+ExecStop=/usr/bin/tmux -L claude-rc kill-server
+
+[Install]
+WantedBy=default.target

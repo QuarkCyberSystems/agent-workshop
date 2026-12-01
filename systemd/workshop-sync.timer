@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep the main checkout current (worktrees branch from it)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target

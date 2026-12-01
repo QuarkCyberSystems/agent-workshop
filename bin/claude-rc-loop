@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Keeps `claude remote-control` running inside tmux. Started by claude-rc.service.
+# Each session you start from the phone gets its own git worktree (--spawn worktree).
+set -u
+CLONE="$HOME/work/repo"
+LOG="$HOME/.local/state/workshop/claude-rc.log"
+export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
+set -a; . "$HOME/.config/workshop/stack.env"; set +a
+unset ANTHROPIC_API_KEY   # would silently switch billing from the subscription to the API
+cd "$CLONE" || exit 1
+while true; do
+  git pull -q --ff-only 2>>"$LOG" || true
+  echo "$(date -Is) starting remote-control (mode ${RC_MODE:-acceptEdits})" >>"$LOG"
+  claude remote-control \
+    --name "${RC_NAME:-agent-workshop}" \
+    --spawn worktree \
+    --permission-mode "${RC_MODE:-acceptEdits}"
+  echo "$(date -Is) remote-control exited with $?; restarting in 20s" >>"$LOG"
+  sleep 20
+done

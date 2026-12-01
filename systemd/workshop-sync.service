@@ -1,0 +1,7 @@
+[Unit]
+Description=Fast-forward the main checkout to origin/main
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/work/repo
+ExecStart=/usr/bin/git pull -q --ff-only

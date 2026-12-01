@@ -1,0 +1,29 @@
+# Shared backing services for the agents' builds (rootless podman, user `agent`).
+# Ports listen on 127.0.0.1 only: nothing here is reachable from outside the server.
+# `restart: always` is what podman-restart.service brings back after a reboot.
+name: workshop-stack
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PGPASSWORD}   # from ~/.config/workshop/stack.env (loaded by ~/.bashrc)
+      POSTGRES_DB: app
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    restart: always
+    ports: ["127.0.0.1:6379:6379"]
+
+  nats:
+    image: docker.io/library/nats:2-alpine
+    restart: always
+    command: ["-js"]
+    ports: ["127.0.0.1:4222:4222"]
+
+volumes:
+  pgdata: {}
